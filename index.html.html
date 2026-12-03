@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06070c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AURELIA SOUND — Luxe Personal Audio Player</title>
+  <style>
+    :root {
+      --bg-obsidian: #06070c;
+      --bg-deep: #0b0d17;
+      --bg-card: rgba(18, 21, 36, 0.74);
+      --border-hairline: rgba(229, 193, 123, 0.16);
+      --border-strong: rgba(229, 193, 123, 0.38);
+      --gold: #e5c17b;
+      --gold-bright: #f7dfa9;
+      --gold-dim: #9e7f43;
+      --sapphire: #4f7cff;
+      --platinum: #e8ecf5;
+      --text-muted: #8b93ad;
+      --danger: #f4687a;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-luxe: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: radial-gradient(circle at 15% 10%, #141933 0%, var(--bg-obsidian) 48%, #040508 100%);
+      color: var(--platinum);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 112px;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 1.2s ease;
+      background: radial-gradient(circle, var(--gold) 0%, var(--sapphire) 70%, transparent 100%);
+      top: -140px;
+      right: -120px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 275px 1fr;
+      gap: 22px;
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: calc(100vh - 148px);
+      position: sticky;
+      top: 20px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-luxe);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+      display: grid;
+      place-items: center;
+      color: #090a10;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 20px rgba(229, 193, 123, 0.35);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--platinum);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+      background: linear-gradient(90deg, rgba(229, 193, 123, 0.16), rgba(229, 193, 123, 0.03));
+      border-color: var(--border-strong);
+    }
+
+    .playlist-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .playlist-create-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(6, 7, 12, 0.7);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: var(--platinum);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .mini-input:focus {
+      border-color: var(--gold);
+    }
+
+    .upload-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      background: rgba(229, 193, 123, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0c12;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px rgba(229, 193, 123, 0.25);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(229, 193, 123, 0.38);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--platinum);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .storage-info {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      background: rgba(6, 7, 12, 0.65);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 9px 16px;
+      color: var(--platinum);
+      font-size: 13px;
+      width: 260px;
+      max-width: 100%;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-luxe);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 36px 46px 1fr 150px 44px 44px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .track-row:hover {
+      background: rgba(229, 193, 123, 0.07);
+      border-color: var(--border-hairline);
+    }
+
+    .track-row.playing {
+      background: linear-gradient(90deg, rgba(229, 193, 123, 0.18), rgba(79, 124, 255, 0.08));
+      border-color: var(--border-strong);
+    }
+
+    .track-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .track-meta {
+      min-width: 0;
+    }
+
+    .track-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--gold-bright);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .icon-btn.active {
+      color: var(--gold-bright);
+    }
+
+    /* 10-Band EQ & DSP Studio */
+    .eq-canvas-wrap {
+      position: relative;
+      height: 120px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 6, 11, 0.85);
+      border: 1px solid var(--border-hairline);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    #eqVisualizer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .eq-sliders {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      padding: 14px 10px;
+      background: rgba(8, 10, 18, 0.65);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .eq-band {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eq-db {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .eq-range-wrap {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].vertical-slider {
+      -webkit-appearance: none;
+      width: 120px;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      transform: rotate(-90deg);
+      outline: none;
+    }
+
+    input[type="range"].vertical-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      box-shadow: 0 0 10px rgba(229, 193, 123, 0.6);
+      cursor: pointer;
+    }
+
+    .eq-freq {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .dsp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .dsp-card {
+      background: rgba(10, 12, 22, 0.7);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Fullscreen Cinematic Now Playing Overlay */
+    .now-playing-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 25%, #191f3d 0%, #06070c 68%);
+      display: none;
+      flex-direction: column;
+      padding: 24px 28px;
+      overflow-y: auto;
+    }
+
+    .now-playing-overlay.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .np-grid {
+      max-width: 1180px;
+      width: 100%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .vinyl-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vinyl-disc {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #08090e 0 18%, var(--gold) 19% 21%, #121524 22% 100%),
+        repeating-radial-gradient(circle at center, rgba(255,255,255,0.04) 0 2px, transparent 2px 6px);
+      border: 3px solid rgba(229, 193, 123, 0.45);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 45px rgba(229, 193, 123, 0.18);
+      display: grid;
+      place-items: center;
+      animation: spinVinyl 16s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spinVinyl {
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+      color: #090a10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.45);
+    }
+
+    .np-visualizer-box {
+      width: 100%;
+      max-width: 420px;
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 7, 14, 0.78);
+      border: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    #npVisualizer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .np-controls-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-luxe);
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 92px;
+      background: rgba(5, 6, 12, 0.7);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--platinum);
+      font-size: 12.5px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .player-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(8, 10, 18, 0.92);
+      backdrop-filter: blur(26px);
+      border-top: 1px solid var(--border-strong);
+      padding: 12px 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr 240px;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .dock-now {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .dock-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .transport-btns {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07080d;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px rgba(229, 193, 123, 0.4);
+    }
+
+    .seek-row {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seek-bar {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .dock-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .sidebar {
+        height: auto;
+        position: static;
+      }
+      .np-grid {
+        grid-template-columns: 1fr;
+      }
+      .vinyl-disc {
+        width: 200px;
+        height: 200px;
+      }
+      .player-dock {
+        grid-template-columns: 1fr auto;
+        padding: 10px 14px;
+      }
+      .dock-right {
+        display: none;
+      }
+      .track-row {
+        grid-template-columns: 28px 40px 1fr 40px;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orb" id="ambientOrb"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-emblem">A</div>
+        <div>
+          <div class="brand-title">AURELIA</div>
+          <div class="brand-sub">LUXE AUDIO SUITE</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <button class="nav-btn active" data-view="library"><span>ライブラリ一覧</span></button>
+        <button class="nav-btn" data-view="favorites"><span>お気に入り</span></button>
+        <button class="nav-btn" data-view="eq"><span>10バンド EQ &amp; DSP</span></button>
+        <button class="nav-btn" id="openNowPlayingSide"><span>シネマティック再生画面</span></button>
+      </nav>
+
+      <div class="playlist-section">
+        <div style="font-size:12px; color:var(--gold-bright); font-weight:700;">プレイリスト</div>
+        <div class="playlist-create-row">
+          <input type="text" id="newPlaylistInput" class="mini-input" placeholder="新規プレイリスト名..." />
+          <button class="btn-outline" id="createPlaylistBtn" style="padding:7px 10px;">作成</button>
+        </div>
+        <div id="playlistNavList" class="nav-group"></div>
+      </div>
+
+      <div class="upload-box">
+        <div style="font-size:12px; color:var(--gold-bright); font-weight:600;">ローカル音源を永続保存</div>
+        <div style="font-size:11px; color:var(--text-muted);">MP3 / M4A / WAV / FLAC 対応</div>
+        <button class="btn-gold" id="addFilesBtn">曲ファイルを追加</button>
+        <button class="btn-outline" id="addFolderBtn">フォルダごと追加</button>
+        <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+      </div>
+
+      <div class="storage-info">
+        <span id="storageStats">0 曲保存中</span>
+        <button class="icon-btn" id="clearDbBtn" title="保存データをリセット" style="font-size:11px; color:var(--danger);">全削除</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <input type="search" id="searchInput" class="search-input" placeholder="曲名・アーティストで検索..." />
+        <div class="topbar-actions">
+          <button class="btn-gold" id="randomJumpBtn">ランダムで1曲再生</button>
+          <button class="btn-outline" id="shuffleToggleTop">シャッフル: OFF</button>
+          <button class="btn-outline" id="openNowPlayingTop">再生画面を開く</button>
+        </div>
+      </header>
+
+      <section class="panel" id="libraryView">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="viewHeading">マイ・ライブラリ</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="viewSubHeading">ドラッグ＆ドロップでも曲を追加できます</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span style="font-size:12px; color:var(--gold);" id="nextRandomHint"></span>
+            <button class="btn-outline hidden" id="deletePlaylistBtn" style="color:var(--danger);">プレイリスト削除</button>
+          </div>
+        </div>
+        <div class="track-list" id="trackList"></div>
+      </section>
+
+      <section class="panel hidden" id="eqView">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">10バンド・グラフィックイコライザー &amp; DSPラック</div>
+            <div style="font-size:12px; color:var(--text-muted);">リアルタイム周波数スペクトラム &amp; プロフェッショナル音響補正</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-outline" id="eqBypassBtn">EQ状態: ON</button>
+            <select id="eqPresetSelect" class="btn-outline" style="background:#0c0f1c;">
+              <option value="flat">Flat（原音忠実）</option>
+              <option value="luxeBass">Deep Obsidian Bass</option>
+              <option value="vocal">Crystal Vocal</option>
+              <option value="club">Club / EDM Punch</option>
+              <option value="midnight">Midnight Chill</option>
+              <option value="hall">Symphony Hall</option>
+              <option value="acoustic">Warm Acoustic</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="eq-canvas-wrap">
+          <canvas id="eqVisualizer"></canvas>
+        </div>
+
+        <div class="eq-sliders" id="eqSlidersContainer"></div>
+
+        <div class="dsp-grid">
+          <div class="dsp-card">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>プリアンプゲイン</span>
+              <span id="preampVal" style="color:var(--gold);">0 dB</span>
+            </div>
+            <input type="range" id="preampSlider" min="-12" max="12" step="0.5" value="0" class="seek-bar" />
+          </div>
+          <div class="dsp-card">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>サブベース強調 (65Hz)</span>
+              <span id="subBassVal" style="color:var(--gold);">0 dB</span>
+            </div>
+            <input type="range" id="subBassSlider" min="0" max="12" step="0.5" value="0" class="seek-bar" />
+          </div>
+          <div class="dsp-card">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>空間リバーブ残響</span>
+              <span id="reverbVal" style="color:var(--gold);">0%</span>
+            </div>
+            <input type="range" id="reverbSlider" min="0" max="0.65" step="0.05" value="0" class="seek-bar" />
+          </div>
+          <div class="dsp-card">
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>左右ステレオバランス</span>
+              <span id="panVal" style="color:var(--gold);">Center</span>
+            </div>
+            <input type="range" id="panSlider" min="-1" max="1" step="0.1" value="0" class="seek-bar" />
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fullscreen Cinematic Now Playing Screen -->
+  <div class="now-playing-overlay" id="nowPlayingOverlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; max-width:1180px; width:100%; margin:0 auto 14px;">
+      <div style="font-size:12px; letter-spacing:0.18em; color:var(--gold);">NOW PLAYING // AURELIA STAGE</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" id="vizModeBtn">表示: スペクトラム波形</button>
+        <button class="btn-outline" id="closeNowPlayingBtn">閉じる ✕</button>
+      </div>
+    </div>
+
+    <div class="np-grid">
+      <div class="vinyl-stage">
+        <div class="vinyl-disc" id="vinylDisc">
+          <div class="vinyl-label">
+            <div style="font-size:9px; letter-spacing:0.12em;">AURELIA</div>
+            <div id="vinylLabelTitle" style="margin-top:4px; max-width:82px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">READY</div>
+          </div>
+        </div>
+        <div class="np-visualizer-box">
+          <canvas id="npVisualizer"></canvas>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted);" id="npQueuePreview">次のランダム予定: —</div>
+      </div>
+
+      <div class="np-controls-box">
+        <div>
+          <div id="npTitle" style="font-size:24px; font-weight:800; color:var(--gold-bright);">曲を選択してください</div>
+          <div id="npArtist" style="font-size:14px; color:var(--text-muted); margin-top:4px;">AURELIA Personal Library</div>
+        </div>
+
+        <div class="seek-row" style="max-width:100%;">
+          <span id="npCurrentTime">0:00</span>
+          <input type="range" id="npSeekBar" class="seek-bar" min="0" max="100" value="0" />
+          <span id="npDuration">0:00</span>
+        </div>
+
+        <div style="display:flex; justify-content:center; align-items:center; gap:18px; flex-wrap:wrap;">
+          <button class="btn-outline" id="npShuffleBtn">シャッフル: OFF</button>
+          <button class="icon-btn" id="npPrevBtn" style="font-size:22px;">⏮</button>
+          <button class="play-circle" id="npPlayBtn" style="width:56px; height:56px; font-size:20px;">▶</button>
+          <button class="icon-btn" id="npNextBtn" style="font-size:22px;">⏭</button>
+          <button class="btn-gold" id="npRandomJumpBtn">ランダム1曲</button>
+        </div>
+
+        <div>
+          <div style="font-size:12px; color:var(--gold); margin-bottom:6px; font-weight:600;">歌詞・ライナーノーツメモ（自動保存）</div>
+          <textarea id="trackNotesInput" class="notes-area" placeholder="歌詞をここに貼り付けると曲ごとに自動保存されます..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Player Dock -->
+  <footer class="player-dock">
+    <div class="dock-now" id="dockNowArea">
+      <div class="track-art" id="dockArt" style="background:linear-gradient(135deg,#e5c17b,#4f7cff);">♪</div>
+      <div class="track-meta">
+        <div class="track-name" id="dockTitle">再生待機中</div>
+        <div class="track-artist" id="dockArtist">クリックして再生画面を開く</div>
+      </div>
+    </div>
+
+    <div class="dock-center">
+      <div class="transport-btns">
+        <button class="icon-btn" id="dockShuffleBtn" title="シャッフル再生">⇄</button>
+        <button class="icon-btn" id="dockPrevBtn" title="前の曲">⏮</button>
+        <button class="play-circle" id="dockPlayBtn" title="再生 / 一時停止">▶</button>
+        <button class="icon-btn" id="dockNextBtn" title="次の曲">⏭</button>
+        <button class="icon-btn" id="dockRepeatBtn" title="リピート切替">↻</button>
+      </div>
+      <div class="seek-row">
+        <span id="dockCurrentTime">0:00</span>
+        <input type="range" id="dockSeekBar" class="seek-bar" min="0" max="100" value="0" />
+        <span id="dockDuration">0:00</span>
+      </div>
+    </div>
+
+    <div class="dock-right">
+      <span style="font-size:12px; color:var(--text-muted);">VOL</span>
+      <input type="range" id="volumeSlider" class="seek-bar" style="width:95px;" min="0" max="1" step="0.01" value="0.85" />
+    </div>
+  </footer>
+
+  <audio id="audioEl" crossorigin="anonymous" playsinline></audio>
+
+  <script>
+    const DB_NAME = "AureliaAudioDB_v2";
+    const STORE_TRACKS = "tracks";
+    const STORE_PLAYLISTS = "playlists";
+    const EQ_FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+    const EQ_LABELS = ["31Hz", "62Hz", "125Hz", "250Hz", "500Hz", "1kHz", "2kHz", "4kHz", "8kHz", "16kHz"];
+    const EQ_PRESETS = {
+      flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      luxeBass: [7, 6, 4, 1, -1, 0, 1, 2, 3, 4],
+      vocal: [-2, -1, 0, 2, 4, 5, 4, 2, 1, 0],
+      club: [6, 5, 2, -2, -1, 1, 3, 4, 5, 5],
+      midnight: [4, 3, 1, 0, -1, -1, 0, 2, 3, 4],
+      hall: [3, 2, 1, 0, 0, 1, 2, 3, 4, 4],
+      acoustic: [2, 2, 1, 1, 0, 1, 2, 3, 3, 2]
+    };
+
+    let db = null;
+    let tracks = [];
+    let playlists = [];
+    let currentTrackId = null;
+    let currentBlobUrl = null;
+    let isShuffle = false;
+    let shuffleBag = [];
+    let repeatMode = "all";
+    let currentFilter = "library"; // "library" | "favorites" | "playlist:<id>"
+    let vizMode = "bars"; // "bars" | "wave"
+
+    let audioCtx = null;
+    let sourceNode = null;
+    let preampNode = null;
+    let subBassNode = null;
+    let eqFilters = [];
+    let pannerNode = null;
+    let convolverNode = null;
+    let dryGain = null;
+    let wetGain = null;
+    let analyserNode = null;
+    let eqBypassed = false;
+
+    const audioEl = document.getElementById("audioEl");
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_TRACKS)) d.createObjectStore(STORE_TRACKS, { keyPath: "id" });
+          if (!d.objectStoreNames.contains(STORE_PLAYLISTS)) d.createObjectStore(STORE_PLAYLISTS, { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getAllFromStore(storeName) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+      });
+    }
+
+    function putToStore(storeName, obj) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(obj);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function deleteFromStore(storeName, id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function createDemoWavBlob() {
+      const sampleRate = 44100;
+      const duration = 12;
+      const numSamples = sampleRate * duration;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      const chords = [
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 392.0],
+        [164.81, 246.94, 329.63, 493.88]
+      ];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const chord = chords[Math.floor(t / 3) % chords.length];
+        let sample = 0;
+        for (const f of chord) sample += Math.sin(2 * Math.PI * f * t) * 0.14;
+        const env = Math.min(1, (t % 3) * 4) * Math.exp(-(t % 3) * 0.35);
+        const val = Math.max(-1, Math.min(1, sample * env));
+        view.setInt16(44 + i * 2, val * 32767, true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function initAudioEngine() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      sourceNode = audioCtx.createMediaElementSource(audioEl);
+
+      preampNode = audioCtx.createGain();
+      subBassNode = audioCtx.createBiquadFilter();
+      subBassNode.type = "lowshelf";
+      subBassNode.frequency.value = 65;
+
+      eqFilters = EQ_FREQS.map((freq, idx) => {
+        const f = audioCtx.createBiquadFilter();
+        f.type = idx === 0 ? "lowshelf" : idx === EQ_FREQS.length - 1 ? "highshelf" : "peaking";
+        f.frequency.value = freq;
+        f.Q.value = 1.2;
+        return f;
+      });
+
+      pannerNode = audioCtx.createStereoPanner();
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 256;
+
+      convolverNode = audioCtx.createConvolver();
+      const irLen = audioCtx.sampleRate * 1.8;
+      const irBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = irBuf.getChannelData(ch);
+        for (let i = 0; i < irLen; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.4);
+      }
+      convolverNode.buffer = irBuf;
+
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      wetGain.gain.value = 0;
+
+      sourceNode.connect(preampNode);
+      preampNode.connect(subBassNode);
+      let prev = subBassNode;
+      for (const f of eqFilters) {
+        prev.connect(f);
+        prev = f;
+      }
+      prev.connect(pannerNode);
+      pannerNode.connect(dryGain);
+      pannerNode.connect(convolverNode);
+      convolverNode.connect(wetGain);
+      dryGain.connect(analyserNode);
+      wetGain.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+
+      drawVisualizers();
+    }
+
+    function applyEQValues(gains) {
+      gains.forEach((g, i) => {
+        const slider = document.getElementById(`eqSlider_${i}`);
+        const label = document.getElementById(`eqDb_${i}`);
+        if (slider) slider.value = g;
+        if (label) label.textContent = `${g > 0 ? "+" : ""}${g}dB`;
+        if (eqFilters[i]) eqFilters[i].gain.value = eqBypassed ? 0 : g;
+      });
+    }
+
+    function buildEQSliders() {
+      const container = document.getElementById("eqSlidersContainer");
+      container.innerHTML = "";
+      EQ_LABELS.forEach((lbl, idx) => {
+        const band = document.createElement("div");
+        band.className = "eq-band";
+        band.innerHTML = `
+          <div class="eq-db" id="eqDb_${idx}">0dB</div>
+          <div class="eq-range-wrap">
+            <input type="range" class="vertical-slider" id="eqSlider_${idx}" min="-12" max="12" step="0.5" value="0" />
+          </div>
+          <div class="eq-freq">${lbl}</div>
+        `;
+        container.appendChild(band);
+        band.querySelector("input").addEventListener("input", (e) => {
+          initAudioEngine();
+          const val = parseFloat(e.target.value);
+          document.getElementById(`eqDb_${idx}`).textContent = `${val > 0 ? "+" : ""}${val}dB`;
+          if (eqFilters[idx] && !eqBypassed) eqFilters[idx].gain.value = val;
+        });
+      });
+    }
+
+    function drawVisualizers() {
+      const eqCanvas = document.getElementById("eqVisualizer");
+      const eqCtx = eqCanvas.getContext("2d");
+      const npCanvas = document.getElementById("npVisualizer");
+      const npCtx = npCanvas.getContext("2d");
+
+      function render() {
+        requestAnimationFrame(render);
+
+        // EQ Visualizer
+        if (eqCanvas.width !== eqCanvas.clientWidth) eqCanvas.width = eqCanvas.clientWidth;
+        if (eqCanvas.height !== eqCanvas.clientHeight) eqCanvas.height = eqCanvas.clientHeight;
+        eqCtx.clearRect(0, 0, eqCanvas.width, eqCanvas.height);
+
+        if (analyserNode) {
+          const freqData = new Uint8Array(analyserNode.frequencyBinCount);
+          analyserNode.getByteFrequencyData(freqData);
+          const barW = eqCanvas.width / 64;
+          for (let i = 0; i < 64; i++) {
+            const v = freqData[i] / 255;
+            const barH = v * eqCanvas.height * 0.85;
+            const grad = eqCtx.createLinearGradient(0, eqCanvas.height, 0, eqCanvas.height - barH);
+            grad.addColorStop(0, "rgba(79, 124, 255, 0.25)");
+            grad.addColorStop(1, "rgba(229, 193, 123, 0.85)");
+            eqCtx.fillStyle = grad;
+            eqCtx.fillRect(i * barW + 2, eqCanvas.height - barH, barW - 4, barH);
+          }
+        }
+
+        eqCtx.beginPath();
+        eqCtx.strokeStyle = "#f7dfa9";
+        eqCtx.lineWidth = 2.2;
+        EQ_FREQS.forEach((_, idx) => {
+          const slider = document.getElementById(`eqSlider_${idx}`);
+          const val = slider && !eqBypassed ? parseFloat(slider.value) : 0;
+          const x = ((idx + 0.5) / EQ_FREQS.length) * eqCanvas.width;
+          const y = eqCanvas.height / 2 - (val / 12) * (eqCanvas.height * 0.36);
+          if (idx === 0) eqCtx.moveTo(x, y);
+          else eqCtx.lineTo(x, y);
+        });
+        eqCtx.stroke();
+
+        // Now Playing Visualizer
+        if (npCanvas.width !== npCanvas.clientWidth) npCanvas.width = npCanvas.clientWidth;
+        if (npCanvas.height !== npCanvas.clientHeight) npCanvas.height = npCanvas.clientHeight;
+        npCtx.clearRect(0, 0, npCanvas.width, npCanvas.height);
+
+        if (analyserNode) {
+          if (vizMode === "bars") {
+            const data = new Uint8Array(analyserNode.frequencyBinCount);
+            analyserNode.getByteFrequencyData(data);
+            const count = 48;
+            const bw = npCanvas.width / count;
+            for (let i = 0; i < count; i++) {
+              const v = data[i] / 255;
+              const bh = Math.max(4, v * npCanvas.height * 0.88);
+              const grad = npCtx.createLinearGradient(0, npCanvas.height, 0, npCanvas.height - bh);
+              grad.addColorStop(0, "#4f7cff");
+              grad.addColorStop(1, "#f7dfa9");
+              npCtx.fillStyle = grad;
+              npCtx.fillRect(i * bw + 2, npCanvas.height - bh, bw - 4, bh);
+            }
+          } else {
+            const wave = new Uint8Array(analyserNode.fftSize);
+            analyserNode.getByteTimeDomainData(wave);
+            npCtx.beginPath();
+            npCtx.strokeStyle = "#f7dfa9";
+            npCtx.lineWidth = 2.5;
+            for (let i = 0; i < wave.length; i++) {
+              const x = (i / (wave.length - 1)) * npCanvas.width;
+              const y = (wave[i] / 128) * (npCanvas.height / 2);
+              if (i === 0) npCtx.moveTo(x, y);
+              else npCtx.lineTo(x, y);
+            }
+            npCtx.stroke();
+          }
+        }
+      }
+      render();
+    }
+
+    // Playlists
+    function renderPlaylists() {
+      const nav = document.getElementById("playlistNavList");
+      nav.innerHTML = "";
+      playlists.forEach(pl => {
+        const btn = document.createElement("button");
+        const activeKey = `playlist:${pl.id}`;
+        btn.className = `nav-btn ${currentFilter === activeKey ? "active" : ""}`;
+        btn.innerHTML = `<span>♪ ${escapeHtml(pl.name)}</span><span style="font-size:11px; color:var(--text-muted);">${pl.trackIds.length}</span>`;
+        btn.onclick = () => {
+          currentFilter = activeKey;
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("eqView").classList.add("hidden");
+          document.getElementById("libraryView").classList.remove("hidden");
+          document.getElementById("viewHeading").textContent = `プレイリスト: ${pl.name}`;
+          document.getElementById("viewSubHeading").textContent = "右側の「＋」から曲を追加できます";
+          document.getElementById("deletePlaylistBtn").classList.remove("hidden");
+          renderTrackList();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function getActivePlaylist() {
+      if (!currentFilter.startsWith("playlist:")) return null;
+      const id = currentFilter.split(":")[1];
+      return playlists.find(p => p.id === id) || null;
+    }
+
+    // Shuffle & Playback
+    function refillShuffleBag() {
+      shuffleBag = tracks.map(t => t.id).filter(id => id !== currentTrackId);
+      for (let i = shuffleBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]];
+      }
+      updateShufflePreview();
+    }
+
+    function updateShufflePreview() {
+      const hint = document.getElementById("nextRandomHint");
+      const npPrev = document.getElementById("npQueuePreview");
+      if (!isShuffle || tracks.length < 2) {
+        hint.textContent = isShuffle ? "シャッフル待機中" : "";
+        npPrev.textContent = isShuffle ? "次のランダム予定: 自動選出" : "通常順再生モード";
+        return;
+      }
+      if (shuffleBag.length === 0) refillShuffleBag();
+      const nextTrack = tracks.find(t => t.id === shuffleBag[0]);
+      const label = nextTrack ? `次のランダム予定: ${nextTrack.title}` : "";
+      hint.textContent = label;
+      npPrev.textContent = label;
+    }
+
+    function playRandomJump() {
+      if (tracks.length === 0) return;
+      if (tracks.length === 1) return playTrackById(tracks[0].id);
+      const candidates = tracks.filter(t => t.id !== currentTrackId);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      playTrackById(picked.id);
+    }
+
+    async function playTrackById(id) {
+      const track = tracks.find(t => t.id === id);
+      if (!track) return;
+      initAudioEngine();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(track.blob);
+      currentTrackId = track.id;
+      audioEl.src = currentBlobUrl;
+      await audioEl.play();
+      updatePlayerUI(track);
+      updateMediaSession(track);
+      renderTrackList();
+      if (isShuffle) {
+        shuffleBag = shuffleBag.filter(item => item !== id);
+        if (shuffleBag.length === 0) refillShuffleBag();
+        else updateShufflePreview();
+      }
+    }
+
+    function updatePlayerUI(track) {
+      document.getElementById("dockTitle").textContent = track.title;
+      document.getElementById("dockArtist").textContent = track.artist;
+      document.getElementById("dockArt").style.background = track.gradient;
+      document.getElementById("npTitle").textContent = track.title;
+      document.getElementById("npArtist").textContent = track.artist;
+      document.getElementById("vinylLabelTitle").textContent = track.title;
+      document.getElementById("trackNotesInput").value = track.notes || "";
+      document.getElementById("ambientOrb").style.background = track.gradient;
+    }
+
+    function updateMediaSession(track) {
+      if (!("mediaSession" in navigator)) return;
+      navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: "AURELIA SOUND" });
+      navigator.mediaSession.setActionHandler("play", () => audioEl.play());
+      navigator.mediaSession.setActionHandler("pause", () => audioEl.pause());
+      navigator.mediaSession.setActionHandler("previoustrack", () => playPrev());
+      navigator.mediaSession.setActionHandler("nexttrack", () => playNext());
+    }
+
+    function playNext() {
+      if (tracks.length === 0) return;
+      if (isShuffle && tracks.length > 1) {
+        if (shuffleBag.length === 0) refillShuffleBag();
+        return playTrackById(shuffleBag.shift());
+      }
+      const idx = tracks.findIndex(t => t.id === currentTrackId);
+      playTrackById(tracks[(idx + 1) % tracks.length].id);
+    }
+
+    function playPrev() {
+      if (tracks.length === 0) return;
+      if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; }
+      const idx = tracks.findIndex(t => t.id === currentTrackId);
+      playTrackById(tracks[(idx - 1 + tracks.length) % tracks.length].id);
+    }
+
+    const GRADIENTS = [
+      "linear-gradient(135deg, #e5c17b, #4f7cff)",
+      "linear-gradient(135deg, #f59e0b, #be185d)",
+      "linear-gradient(135deg, #38bdf8, #6366f1)",
+      "linear-gradient(135deg, #d4af37, #1e293b)"
+    ];
+
+    async function handleFiles(fileList) {
+      const audioFiles = Array.from(fileList).filter(f => f.type.startsWith("audio/") || /\.(mp3|wav|m4a|flac|ogg|aac)$/i.test(f.name));
+      const activePl = getActivePlaylist();
+      for (const file of audioFiles) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        const parts = cleanName.split(" - ");
+        const record = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          title: parts.length > 1 ? parts[1].trim() : cleanName,
+          artist: parts.length > 1 ? parts[0].trim() : "Personal Collection",
+          blob: file,
+          favorite: false,
+          notes: "",
+          gradient: GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)],
+          addedAt: Date.now()
+        };
+        await putToStore(STORE_TRACKS, record);
+        if (activePl) activePl.trackIds.push(record.id);
+      }
+      if (activePl) await putToStore(STORE_PLAYLISTS, activePl);
+      tracks = await getAllFromStore(STORE_TRACKS);
+      refillShuffleBag();
+      renderPlaylists();
+      renderTrackList();
+      updateStorageStats();
+    }
+
+    function updateStorageStats() {
+      const totalBytes = tracks.reduce((acc, t) => acc + (t.blob?.size || 0), 0);
+      const mb = (totalBytes / (1024 * 1024)).toFixed(1);
+      document.getElementById("storageStats").textContent = `${tracks.length} 曲 (${mb} MB)`;
+    }
+
+    function renderTrackList() {
+      const list = document.getElementById("trackList");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const activePl = getActivePlaylist();
+
+      let filtered = tracks;
+      if (currentFilter === "favorites") filtered = filtered.filter(t => t.favorite);
+      else if (activePl) filtered = activePl.trackIds.map(id => tracks.find(t => t.id === id)).filter(Boolean);
+
+      if (q) filtered = filtered.filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted);">表示できる曲がありません。左側の「曲ファイルを追加」から音声を読み込んでください。</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach((track, i) => {
+        const row = document.createElement("div");
+        row.className = `track-row ${track.id === currentTrackId ? "playing" : ""}`;
+        row.innerHTML = `
+          <div style="text-align:center; font-size:12px; color:var(--gold);">${track.id === currentTrackId ? "▶" : i + 1}</div>
+          <div class="track-art" style="background:${track.gradient};">${track.title.slice(0, 1).toUpperCase()}</div>
+          <div class="track-meta">
+            <div class="track-name">${escapeHtml(track.title)}</div>
+            <div class="track-artist">${escapeHtml(track.artist)}</div>
+          </div>
+          <div class="hide-mobile" style="font-size:11px; color:var(--text-muted);">${((track.blob?.size || 0) / (1024 * 1024)).toFixed(1)} MB</div>
+          <button class="icon-btn ${track.favorite ? "active" : ""}" data-fav="${track.id}" title="お気に入り">${track.favorite ? "★" : "☆"}</button>
+          <button class="icon-btn" data-pl="${track.id}" title="プレイリストに追加／解除">${activePl ? "−" : "＋"}</button>
+        `;
+        row.addEventListener("click", (e) => {
+          if (e.target.dataset.fav || e.target.dataset.pl) return;
+          playTrackById(track.id);
+        });
+        row.querySelector("[data-fav]").addEventListener("click", async () => {
+          track.favorite = !track.favorite;
+          await putToStore(STORE_TRACKS, track);
+          renderTrackList();
+        });
+        row.querySelector("[data-pl]").addEventListener("click", async () => {
+          if (activePl) {
+            activePl.trackIds = activePl.trackIds.filter(id => id !== track.id);
+            await putToStore(STORE_PLAYLISTS, activePl);
+            renderPlaylists();
+            renderTrackList();
+            return;
+          }
+          if (playlists.length === 0) {
+            alert("先に左側の「新規プレイリスト名」からプレイリストを作成してください。");
+            return;
+          }
+          const names = playlists.map((p, idx) => `${idx + 1}: ${p.name}`).join("\n");
+          const choice = prompt(`どのプレイリストに追加しますか？（番号を入力）\n${names}`, "1");
+          const idx = parseInt(choice, 10) - 1;
+          if (idx >= 0 && playlists[idx]) {
+            if (!playlists[idx].trackIds.includes(track.id)) playlists[idx].trackIds.push(track.id);
+            await putToStore(STORE_PLAYLISTS, playlists[idx]);
+            renderPlaylists();
+          }
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    // Playlist creation & deletion
+    document.getElementById("createPlaylistBtn").onclick = async () => {
+      const input = document.getElementById("newPlaylistInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const pl = { id: `pl_${Date.now()}`, name, trackIds: [] };
+      await putToStore(STORE_PLAYLISTS, pl);
+      playlists = await getAllFromStore(STORE_PLAYLISTS);
+      input.value = "";
+      renderPlaylists();
+    };
+
+    document.getElementById("deletePlaylistBtn").onclick = async () => {
+      const activePl = getActivePlaylist();
+      if (!activePl || !confirm(`プレイリスト「${activePl.name}」を削除しますか？`)) return;
+      await deleteFromStore(STORE_PLAYLISTS, activePl.id);
+      playlists = await getAllFromStore(STORE_PLAYLISTS);
+      currentFilter = "library";
+      document.getElementById("deletePlaylistBtn").classList.add("hidden");
+      document.getElementById("viewHeading").textContent = "マイ・ライブラリ";
+      renderPlaylists();
+      renderTrackList();
+    };
+
+    // Visualizer mode toggle
+    document.getElementById("vizModeBtn").onclick = () => {
+      vizMode = vizMode === "bars" ? "wave" : "bars";
+      document.getElementById("vizModeBtn").textContent = `表示: ${vizMode === "bars" ? "スペクトラム波形" : "オシロスコープ波形"}`;
+    };
+
+    document.getElementById("addFilesBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("addFolderBtn").onclick = () => document.getElementById("folderInput").click();
+    document.getElementById("fileInput").onchange = (e) => handleFiles(e.target.files);
+    document.getElementById("folderInput").onchange = (e) => handleFiles(e.target.files);
+    document.getElementById("searchInput").oninput = () => renderTrackList();
+
+    document.body.addEventListener("dragover", (e) => e.preventDefault());
+    document.body.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+    });
+
+    document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const v = btn.dataset.view;
+        document.getElementById("deletePlaylistBtn").classList.add("hidden");
+        if (v === "eq") {
+          document.getElementById("libraryView").classList.add("hidden");
+          document.getElementById("eqView").classList.remove("hidden");
+        } else {
+          currentFilter = v;
+          document.getElementById("viewHeading").textContent = v === "favorites" ? "お気に入りコレクション" : "マイ・ライブラリ";
+          document.getElementById("eqView").classList.add("hidden");
+          document.getElementById("libraryView").classList.remove("hidden");
+          renderTrackList();
+        }
+      };
+    });
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      if (isShuffle) refillShuffleBag();
+      else updateShufflePreview();
+      document.getElementById("shuffleToggleTop").textContent = `シャッフル: ${isShuffle ? "ON" : "OFF"}`;
+      document.getElementById("npShuffleBtn").textContent = `シャッフル: ${isShuffle ? "ON" : "OFF"}`;
+      document.getElementById("dockShuffleBtn").classList.toggle("active", isShuffle);
+    }
+
+    document.getElementById("shuffleToggleTop").onclick = toggleShuffle;
+    document.getElementById("npShuffleBtn").onclick = toggleShuffle;
+    document.getElementById("dockShuffleBtn").onclick = toggleShuffle;
+    document.getElementById("randomJumpBtn").onclick = playRandomJump;
+    document.getElementById("npRandomJumpBtn").onclick = playRandomJump;
+
+    function togglePlayPause() {
+      if (!currentTrackId && tracks.length > 0) return playTrackById(tracks[0].id);
+      if (audioEl.paused) audioEl.play();
+      else audioEl.pause();
+    }
+
+    document.getElementById("dockPlayBtn").onclick = togglePlayPause;
+    document.getElementById("npPlayBtn").onclick = togglePlayPause;
+    document.getElementById("dockNextBtn").onclick = playNext;
+    document.getElementById("npNextBtn").onclick = playNext;
+    document.getElementById("dockPrevBtn").onclick = playPrev;
+    document.getElementById("npPrevBtn").onclick = playPrev;
+
+    document.getElementById("dockRepeatBtn").onclick = () => {
+      repeatMode = repeatMode === "all" ? "one" : "all";
+      document.getElementById("dockRepeatBtn").textContent = repeatMode === "one" ? "↻1" : "↻";
+      document.getElementById("dockRepeatBtn").classList.toggle("active", repeatMode === "one");
+    };
+
+    audioEl.onplay = () => {
+      document.getElementById("dockPlayBtn").textContent = "❚❚";
+      document.getElementById("npPlayBtn").textContent = "❚❚";
+      document.getElementById("vinylDisc").classList.add("spinning");
+    };
+    audioEl.onpause = () => {
+      document.getElementById("dockPlayBtn").textContent = "▶";
+      document.getElementById("npPlayBtn").textContent = "▶";
+      document.getElementById("vinylDisc").classList.remove("spinning");
+    };
+    audioEl.onended = () => {
+      if (repeatMode === "one") { audioEl.currentTime = 0; audioEl.play(); }
+      else playNext();
+    };
+    audioEl.ontimeupdate = () => {
+      const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+      document.getElementById("dockSeekBar").value = pct;
+      document.getElementById("npSeekBar").value = pct;
+      document.getElementById("dockCurrentTime").textContent = formatTime(audioEl.currentTime);
+      document.getElementById("npCurrentTime").textContent = formatTime(audioEl.currentTime);
+      document.getElementById("dockDuration").textContent = formatTime(audioEl.duration);
+      document.getElementById("npDuration").textContent = formatTime(audioEl.duration);
+    };
+
+    document.getElementById("dockSeekBar").oninput = (e) => {
+      if (audioEl.duration) audioEl.currentTime = (e.target.value / 100) * audioEl.duration;
+    };
+    document.getElementById("npSeekBar").oninput = (e) => {
+      if (audioEl.duration) audioEl.currentTime = (e.target.value / 100) * audioEl.duration;
+    };
+    document.getElementById("volumeSlider").oninput = (e) => {
+      audioEl.volume = parseFloat(e.target.value);
+    };
+
+    const openNP = () => document.getElementById("nowPlayingOverlay").classList.add("open");
+    const closeNP = () => document.getElementById("nowPlayingOverlay").classList.remove("open");
+    document.getElementById("openNowPlayingTop").onclick = openNP;
+    document.getElementById("openNowPlayingSide").onclick = openNP;
+    document.getElementById("dockNowArea").onclick = openNP;
+    document.getElementById("closeNowPlayingBtn").onclick = closeNP;
+
+    document.getElementById("trackNotesInput").oninput = async (e) => {
+      const track = tracks.find(t => t.id === currentTrackId);
+      if (!track) return;
+      track.notes = e.target.value;
+      await putToStore(STORE_TRACKS, track);
+    };
+
+    document.getElementById("eqPresetSelect").onchange = (e) => {
+      initAudioEngine();
+      applyEQValues(EQ_PRESETS[e.target.value] || EQ_PRESETS.flat);
+    };
+
+    document.getElementById("eqBypassBtn").onclick = () => {
+      initAudioEngine();
+      eqBypassed = !eqBypassed;
+      document.getElementById("eqBypassBtn").textContent = `EQ状態: ${eqBypassed ? "OFF (バイパス)" : "ON"}`;
+      EQ_FREQS.forEach((_, i) => {
+        const val = parseFloat(document.getElementById(`eqSlider_${i}`).value);
+        if (eqFilters[i]) eqFilters[i].gain.value = eqBypassed ? 0 : val;
+      });
+    };
+
+    document.getElementById("preampSlider").oninput = (e) => {
+      initAudioEngine();
+      const db = parseFloat(e.target.value);
+      document.getElementById("preampVal").textContent = `${db > 0 ? "+" : ""}${db} dB`;
+      preampNode.gain.value = Math.pow(10, db / 20);
+    };
+
+    document.getElementById("subBassSlider").oninput = (e) => {
+      initAudioEngine();
+      const db = parseFloat(e.target.value);
+      document.getElementById("subBassVal").textContent = `+${db} dB`;
+      subBassNode.gain.value = db;
+    };
+
+    document.getElementById("reverbSlider").oninput = (e) => {
+      initAudioEngine();
+      const wet = parseFloat(e.target.value);
+      document.getElementById("reverbVal").textContent = `${Math.round((wet / 0.65) * 100)}%`;
+      wetGain.gain.value = wet;
+    };
+
+    document.getElementById("panSlider").oninput = (e) => {
+      initAudioEngine();
+      const pan = parseFloat(e.target.value);
+      document.getElementById("panVal").textContent = pan === 0 ? "Center" : pan < 0 ? `L ${Math.abs(pan * 100).toFixed(0)}%` : `R ${(pan * 100).toFixed(0)}%`;
+      pannerNode.pan.value = pan;
+    };
+
+    document.getElementById("clearDbBtn").onclick = async () => {
+      if (!confirm("保存したすべての曲・プレイリストデータをブラウザから削除しますか？")) return;
+      const tx = db.transaction([STORE_TRACKS, STORE_PLAYLISTS], "readwrite");
+      tx.objectStore(STORE_TRACKS).clear();
+      tx.objectStore(STORE_PLAYLISTS).clear();
+      tx.oncomplete = async () => {
+        tracks = [];
+        playlists = [];
+        renderPlaylists();
+        renderTrackList();
+        updateStorageStats();
+      };
+    };
+
+    (async function init() {
+      buildEQSliders();
+      db = await openDB();
+      tracks = await getAllFromStore(STORE_TRACKS);
+      playlists = await getAllFromStore(STORE_PLAYLISTS);
+      if (tracks.length === 0) {
+        await putToStore(STORE_TRACKS, {
+          id: "demo_aurelia_1",
+          title: "Nocturne in Gold (Demo Synth)",
+          artist: "AURELIA Sound Lab",
+          blob: createDemoWavBlob(),
+          favorite: true,
+          notes: "内蔵シンセサイザーのデモ音源です。\n\n[歌詞メモ欄]\nここに歌詞を貼り付けると曲ごとに自動保存されます。",
+          gradient: GRADIENTS[0],
+          addedAt: Date.now()
+        });
+        tracks = await getAllFromStore(STORE_TRACKS);
+      }
+      renderPlaylists();
+      renderTrackList();
+      updateStorageStats();
+    })();
+  </script>
+</body>
+</html>
